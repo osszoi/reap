@@ -263,8 +263,8 @@ fn run_java(config: &Config, root: &Path, repo_root: &Path, filter: &ReportFilte
     let want_hotspots = matches!(sub, Subcommand::All | Subcommand::Hotspots | Subcommand::Targets);
 
     let mut raw_hotspots: Vec<Hotspot> = Vec::new();
-    if want_hotspots {
-        match hotspots::analyze_hotspots(repo_root, graph.as_ref(), config.min_commits) {
+    if let (true, Some(graph)) = (want_hotspots, &graph) {
+        match hotspots::analyze_hotspots(repo_root, graph, config.min_commits) {
             Ok(h) => raw_hotspots = h,
             Err(_) => eprintln!("{}", "  git hotspot analysis skipped (not a git repo?)".dimmed()),
         }

@@ -16,7 +16,7 @@
 
 A single parse pass (tree-sitter) feeds a module graph, which feeds every section:
 
-- **hotspots** — git churn × complexity density, recency-weighted (90-day half-life), with fan-in and a trend arrow.
+- **hotspots** — git churn × complexity density, recency-weighted (90-day half-life), with fan-in and a trend arrow. History follows renames, and deleted files are left out.
 - **high complexity functions** — cyclomatic (McCabe) and cognitive (SonarSource) complexity.
 - **large functions** — functions over 60 lines.
 - **circular dependencies** — import cycles between classes (Tarjan SCC), flagged cross-package; intentional ones can be [ignored in code](#ignoring-intentional-cycles).

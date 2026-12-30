@@ -2,8 +2,7 @@ use crate::churn::collect_churn;
 use crate::java::graph::ModuleGraph;
 use crate::types::{Hotspot, Trend};
 use std::collections::HashMap;
-use std::fs;
-use std::path::Path;
+use std::path::{Path, MAIN_SEPARATOR};
 
 #[derive(Clone)]
 struct FileMetrics {
@@ -23,28 +22,21 @@ struct Row {
 
 pub fn analyze_hotspots(
     cwd: &Path,
-    graph: Option<&ModuleGraph>,
+    graph: &ModuleGraph,
     min_commits: usize,
 ) -> std::io::Result<Vec<Hotspot>> {
-    let churn = collect_churn(cwd)?;
-    let metrics = graph.map(|g| index_metrics(g, cwd)).unwrap_or_default();
+    let metrics = index_metrics(graph, cwd);
+    let churn = collect_churn(cwd, |path| metrics.contains_key(path))?;
 
     let rows: Vec<Row> = churn
         .into_iter()
-        .map(|(path, c)| {
-            let metrics = metrics.get(&path).cloned().unwrap_or_else(|| FileMetrics {
-                density: 0.0,
-                fan_in: 0,
-                loc: count_lines(&cwd.join(&path)),
-            });
-            Row {
-                path,
-                weighted: c.weighted_commits,
-                commits: c.total_commits(),
-                churn_lines: c.added + c.deleted,
-                trend: c.trend(),
-                metrics,
-            }
+        .map(|(path, c)| Row {
+            metrics: metrics[&path].clone(),
+            path,
+            weighted: c.weighted_commits,
+            commits: c.total_commits(),
+            churn_lines: c.added + c.deleted,
+            trend: c.trend(),
         })
         .filter(|r| r.commits >= min_commits)
         .collect();
@@ -90,15 +82,11 @@ fn index_metrics(graph: &ModuleGraph, cwd: &Path) -> HashMap<String, FileMetrics
                 0.0
             };
             (
-                rel.to_string_lossy().into_owned(),
+                rel.to_string_lossy().replace(MAIN_SEPARATOR, "/"),
                 FileMetrics { density, fan_in: graph.fan_in(id), loc: file.line_count as usize },
             )
         })
         .collect()
-}
-
-fn count_lines(path: &Path) -> usize {
-    fs::read_to_string(path).map(|s| s.split('\n').count()).unwrap_or(0)
 }
 
 fn round1(x: f64) -> f64 {
