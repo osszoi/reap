@@ -31,6 +31,10 @@ install-updater = false
 # Extra files to bundle into every release archive
 include = ["NOTICE"]
 
+# GitHub retired macos-14, dist 0.32.0 still asks for it
+[workspace.metadata.dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
+
 # The profile that 'dist' will build with
 [profile.dist]
 inherits = "release"
