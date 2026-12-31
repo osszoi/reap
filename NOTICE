@@ -3,7 +3,7 @@ reap — third-party notices
 
 reap's analysis algorithms (hotspot scoring, cyclomatic/cognitive complexity,
 git churn decay, suffix-array duplicate detection, refactoring-target scoring,
-and the CLI design) are ported from fallow, which performs the same analysis for
+and the CLI design) are heavily inspired by fallow, which performs the same analysis for
 TypeScript. fallow is distributed under the MIT License and its copyright notice
 is reproduced below as required.
 
