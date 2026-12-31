@@ -33,7 +33,7 @@ include = ["NOTICE"]
 
 # GitHub retired macos-14, dist 0.32.0 still asks for it
 [workspace.metadata.dist.github-custom-runners]
-aarch64-apple-darwin = "macos-15"
+aarch64-apple-darwin = "macos-26"
 
 # The profile that 'dist' will build with
 [profile.dist]
