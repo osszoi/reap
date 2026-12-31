@@ -64,8 +64,12 @@ pub fn analyze_hotspots(
         })
         .collect();
 
-    hotspots.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal));
+    rank(&mut hotspots);
     Ok(hotspots)
+}
+
+fn rank(hotspots: &mut [Hotspot]) {
+    hotspots.sort_by(|a, b| b.score.total_cmp(&a.score).then_with(|| a.file.cmp(&b.file)));
 }
 
 fn index_metrics(graph: &ModuleGraph, cwd: &Path) -> HashMap<String, FileMetrics> {
@@ -95,4 +99,32 @@ fn round1(x: f64) -> f64 {
 
 fn round2(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hotspot(file: &str, score: f64) -> Hotspot {
+        Hotspot {
+            file: file.into(),
+            score,
+            weighted_commits: 1.0,
+            total_commits: 1,
+            loc: 1,
+            churn_lines: 1,
+            density: 0.1,
+            fan_in: 0,
+            trend: Trend::Stable,
+        }
+    }
+
+    #[test]
+    fn same_score_goes_by_path() {
+        let mut hotspots =
+            vec![hotspot("c.java", 10.0), hotspot("a.java", 10.0), hotspot("z.java", 50.0), hotspot("b.java", 10.0)];
+        rank(&mut hotspots);
+        let files: Vec<&str> = hotspots.iter().map(|h| h.file.as_str()).collect();
+        assert_eq!(files, ["z.java", "a.java", "b.java", "c.java"]);
+    }
 }

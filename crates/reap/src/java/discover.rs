@@ -8,6 +8,7 @@ const SKIP_DIRS: &[&str] = &["target", "build", "out", ".git", "node_modules", "
 
 pub fn java_files(root: &Path) -> Vec<PathBuf> {
     WalkDir::new(root)
+        .sort_by_file_name()
         .into_iter()
         .filter_entry(|e| {
             !e.file_type().is_dir()
